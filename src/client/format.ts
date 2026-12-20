@@ -25,10 +25,14 @@ export function splitDuration(totalSeconds: number) {
   };
 }
 
-/** "5 時 2 分 11 秒"; the hours are left out when zero. */
-export function formatDuration(totalSeconds: number): string {
+/** The pieces of "5 時 2 分 11 秒", each a number and its unit; the hours are left out when zero. */
+export function durationPieces(totalSeconds: number): { value: number; unit: string }[] {
   const { hours, minutes, seconds } = splitDuration(totalSeconds);
-  return `${hours > 0 ? `${hours} 時 ` : ""}${minutes} 分 ${seconds} 秒`;
+  return [
+    ...(hours > 0 ? [{ value: hours, unit: "時" }] : []),
+    { value: minutes, unit: "分" },
+    { value: seconds, unit: "秒" },
+  ];
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -42,8 +46,3 @@ const TAIPEI_TIME = new Intl.DateTimeFormat("zh-TW", {
 
 /** The time of day in Taiwan, e.g. "16:00". */
 export const taipeiTime = (iso: string): string => TAIPEI_TIME.format(new Date(iso));
-
-/** A link's text without the scheme, "www." or a trailing slash. */
-export function shortUrl(url: string): string {
-  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
-}

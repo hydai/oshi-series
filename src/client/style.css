@@ -283,12 +283,14 @@ a:focus-visible {
 /* ---- Page ---- */
 
 .page {
+  /* A variable, so that .home can add it to the width of its column. */
+  --page-pad-x: clamp(16px, 4vw, 32px);
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3rem 1rem 2rem;
+  padding: clamp(20px, 5vw, 48px) var(--page-pad-x);
   text-align: center;
 }
 
@@ -300,29 +302,30 @@ h1 {
   text-wrap: balance;
 }
 
+/* The sentence at the top of a panel. A long channel name breaks wherever it has to. */
 .lead {
-  max-width: 32rem;
-  font-size: 1.25rem;
-  font-weight: 400;
-  line-height: 1.7;
-  color: var(--link);
-  margin-bottom: 1rem;
+  font-size: clamp(16px, 1.8vw, 19px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
 }
 
 .lead strong {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.status {
-  color: var(--faint);
-  font-size: 1.125rem;
-}
-
+.status,
 .note {
+  font-size: 15px;
   color: var(--muted);
-  margin: -1rem 0 2rem;
-  text-wrap: balance;
+}
+
+/* "查詢中…" stands where the sentence will be, above the empty tiles. */
+.status {
+  margin-bottom: 14px;
 }
 
 /* An answer from before a YouTube cool-down: "*" after the headline, footnote below. */
@@ -332,11 +335,9 @@ h1 {
 }
 
 .footnote {
-  max-width: 28rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  text-wrap: balance;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--dim);
 }
 
 /* ---- Home ---- */
@@ -345,7 +346,8 @@ h1 {
    child sets its own margin-top. */
 .home {
   width: 100%;
-  max-width: 560px;
+  /* The column is 560px wide inside the page's side padding. */
+  max-width: calc(560px + 2 * var(--page-pad-x));
   margin: 0 auto;
   text-align: center;
 }
@@ -506,25 +508,14 @@ h1 {
 
 /* ---- Results ---- */
 
-/* A tile is a size container, so it has no width of its own: the counter fills the page, up to
-   60rem, and the seconds ruler under it is as wide. */
-.counter,
-.ruler {
-  width: 100%;
-  max-width: 60rem;
-}
-
+/* Inside a panel the counter and the ruler fill the body, and the panel sets the space around them.
+   A tile is a size container and has no width of its own, so a counter that is a flex item (the
+   one on the home page) needs a width, which .home gives it. */
 .counter {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: clamp(8px, 1.4vw, 14px);
-  margin-bottom: 2rem;
-}
-
-/* The ruler sits close under the tiles and keeps the space below for itself. */
-.counter:has(+ .ruler) {
-  margin-bottom: 0;
 }
 
 /* Four tiles make a 2 x 2 grid on a narrow screen; three stay in a row. */
@@ -594,13 +585,13 @@ h1 {
   content: " " attr(data-en) / "";
 }
 
-/* 16px under the tiles; the 2rem below is what the counter used to leave for the links after it. */
+/* 16px under the tiles. */
 .ruler {
   display: flex;
   align-items: flex-end;
   gap: 3px;
   height: 16px;
-  margin: 16px 0 2rem;
+  margin-top: 16px;
 }
 
 .ruler__tick {
@@ -674,6 +665,243 @@ h1 {
   margin-top: 2rem;
 }
 
+/* ---- Result panel ---- */
+
+/* One panel holds a whole answer: a strip naming its state, the readout, and the keys along the
+   bottom. The page centres its text; the panel sets its own. */
+.panel {
+  width: 100%;
+  max-width: 960px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.panel__strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px clamp(16px, 3vw, 28px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The state: STANDBY, OFF AIR, 30 DAYS, NO SIGNAL. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.chip__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+/* The account and the platform; a long account may break anywhere. */
+.panel__handle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+
+.panel__platform {
+  text-transform: uppercase;
+}
+
+.panel__body {
+  padding: clamp(18px, 3.6vw, 32px) clamp(16px, 3vw, 28px) clamp(18px, 3vw, 26px);
+}
+
+/* The padding alone is the space below the body's last child, whatever margin that child has. */
+.panel__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The keys: one row of cells, as many as the list has. The list is the colour of the dividers and
+   the 1px gaps let it show; each cell paints over the rest with the panel's own colour. */
+.keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1px;
+  list-style: none;
+  background: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+/* Four keys make a 2 x 2 grid on a narrow screen, with the dividers between them still whole. */
+@media (max-width: 599.98px) {
+  .keys[data-count="4"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.keys li {
+  display: flex;
+  background: var(--panel);
+}
+
+/* A link, but not the underlined kind the generic link rule draws, so no border and no recolouring
+   on hover: this rule comes later and is as specific. The content starts at the top, so the icons and
+   labels line up across a row in which only some keys have a note. */
+.keys a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 72px;
+  padding: 10px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+  border-bottom: 0;
+}
+
+.keys a:hover {
+  background: var(--panel-2);
+}
+
+/* The keys fill the panel's bottom edge, and the panel clips what is outside it: an outer ring would
+   lose its outer sides on the end keys. Inside the cell it is whole. */
+.keys a:focus-visible {
+  outline-offset: -2px;
+}
+
+.keys svg {
+  color: var(--dim);
+}
+
+/* The way to a live stream is the red key. */
+.keys a[data-accent],
+.keys a[data-accent] svg {
+  color: var(--tally);
+}
+
+.keys a[data-accent] {
+  font-weight: 700;
+}
+
+.keys__note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/* Two cards under the tiles: how many streams, and the longest one. */
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: clamp(8px, 1.4vw, 14px);
+  margin-top: 14px;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* The longest stream's card is a link. It keeps its own border and colour, whatever the generic
+   link rule does on hover. */
+a.readout {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* The label has no text of its own on the streams card. CSS draws the English caption, so it is
+   not in the page text (see .tile__unit::after); the arrow of the longest card goes to the far
+   right. */
+.readout__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+.readout__label::after {
+  content: " " attr(data-en);
+  content: " " attr(data-en) / "";
+}
+
+.readout__label svg {
+  order: 1;
+  margin-left: auto;
+}
+
+.readout__value {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.readout__num {
+  font-family: var(--font-digits);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+/* The way back to the search, under the panel. As with the readout, `a.` makes it as specific as the
+   generic link rule, which comes earlier, so that rule's border and hover colours do not reach it. */
+a.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* The generic link rule's own transition replaces the theme fade, and these two have a background
+   to fade, so they list the three properties again. */
+@media (prefers-reduced-motion: no-preference) {
+  a.readout,
+  a.back-link {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+}
+
 /* ---- Footer ---- */
 
 .site-footer {
@@ -735,9 +963,5 @@ h1 {
 @media (max-width: 30rem) {
   h1 {
     font-size: 1.625rem;
-  }
-
-  .lead {
-    font-size: 1.125rem;
   }
 }

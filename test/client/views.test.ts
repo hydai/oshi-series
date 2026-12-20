@@ -1,7 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LastLive, RecentLive } from "../../src/shared/api";
-import { ended, live, NASA, recent, twitchOff, twitchOn } from "./fixtures";
+import { DEER, ECPAY, ended, live, NASA, recent, twitchOff, twitchOn } from "./fixtures";
 import { jsonResponse, renderAt } from "./render";
 
 const text = (wrapper: { text(): string }) => wrapper.text().replace(/\s+/g, " ");
@@ -226,6 +226,56 @@ describe("/last/:account", () => {
     expect(text(wrapper)).toContain("帳號格式不正確");
     expect(requested).toEqual([]);
   });
+
+  it("labels the panel with the state and the account", async () => {
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: ended } });
+    const strip = text(wrapper.find(".panel__strip"));
+    expect(strip).toContain("OFF AIR");
+    expect(strip).toContain("@NASA · YouTube");
+  });
+
+  it("stands by while the answer is on its way", async () => {
+    const { wrapper } = await renderAt("/last/@SLOW", () => new Promise<Response>(() => {}));
+    expect(text(wrapper.find(".panel"))).toContain("STANDBY");
+    expect(text(wrapper.find(".panel"))).toContain("查詢中…");
+  });
+
+  it("shows NO SIGNAL with the reason when a lookup fails", async () => {
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 404, body: { error: "not_found" } } });
+    expect(text(wrapper.find(".panel__strip"))).toContain("NO SIGNAL");
+    expect(text(wrapper.find(".panel h1"))).toBe("找不到這個頻道");
+  });
+
+  it("shows idle tiles and keeps the * when a channel has never streamed", async () => {
+    const none: LastLive = {
+      status: "none",
+      platform: "youtube",
+      channel: NASA,
+      donations: [],
+      coolingDownUntil: "2026-11-22T08:00:00.000Z",
+    };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: none } });
+    expect(text(wrapper.find("h1"))).toBe("NASA 目前沒有直播紀錄*");
+    expect(text(wrapper.find('.counter[aria-hidden="true"]'))).toBe("-- 天 -- 時 -- 分 -- 秒");
+    expect(wrapper.find(".panel .footnote").exists()).toBe(true);
+  });
+
+  it("tells two donation keys apart", async () => {
+    const two: LastLive = { ...ended, donations: [ECPAY, DEER] };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: two } });
+    expect(wrapper.findAll(".keys li").map((li) => text(li))).toEqual([
+      "訂閱頻道",
+      "上一場直播",
+      "贊助主播 綠界",
+      "贊助主播 DeerDonate",
+    ]);
+    expect(wrapper.find(".keys").attributes("data-count")).toBe("4");
+  });
+
+  it("links back to the search", async () => {
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: ended } });
+    expect(wrapper.find(".back-link").attributes("href")).toBe("/");
+  });
 });
 
 describe("/recent/:account", () => {
@@ -285,6 +335,18 @@ describe("/recent/:account", () => {
 
     expect(text(wrapper.find("h1"))).toBe("最近 30 天內 推しTW 在 Twitch 總共直播了");
     expect(wrapper.findAll("a").map((a) => a.attributes("href"))).toContain("https://www.twitch.tv/oshi_tw");
+  });
+
+  it("labels the 30-day window", async () => {
+    const { wrapper } = await renderAt("/recent/@NASA", { "/api/recent/@NASA": { status: 200, body: recent } });
+    expect(text(wrapper.find(".panel__strip"))).toContain("30 DAYS");
+    expect(wrapper.find(".back-link").attributes("href")).toBe("/recent");
+  });
+
+  it("shows idle tiles when nothing was streamed in the window", async () => {
+    const empty: RecentLive = { ...recent, totalSeconds: 0, count: 0, longest: null };
+    const { wrapper } = await renderAt("/recent/@NASA", { "/api/recent/@NASA": { status: 200, body: empty } });
+    expect(wrapper.findAll('.counter[aria-hidden="true"] .tile')).toHaveLength(3);
   });
 });
 

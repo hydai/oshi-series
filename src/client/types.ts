@@ -1,11 +1,12 @@
-/** One "label → link" row, the way oshi.tw lists its links. */
+/** One key of a panel's key strip: a page elsewhere, opened in a new tab. */
 export interface LinkItem {
   label: string;
-  text: string;
-  /** A page elsewhere, opened in a new tab. */
-  href?: string;
-  /** A page on this site. */
-  to?: string;
+  href: string;
+  icon: IconName;
+  /** A small line under the label, to tell apart keys that share it. */
+  note?: string;
+  /** The red key: the way to a live stream. */
+  accent?: boolean;
 }
 
 /** The pictures AppIcon can draw. */

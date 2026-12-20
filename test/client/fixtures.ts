@@ -1,7 +1,10 @@
-import type { Channel, LastLive, RecentLive } from "../../src/shared/api";
+import type { Channel, Donation, LastLive, RecentLive } from "../../src/shared/api";
 import type { FakeApi } from "./render";
 
 export const NASA: Channel = { name: "NASA", url: "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ" };
+
+export const ECPAY: Donation = { provider: "ecpay", url: "https://p.ecpay.com.tw/A1B2C3D" };
+export const DEER: Donation = { provider: "deer", url: "https://deerdonate.herokuapp.com/donation/B2" };
 
 export const twitchOff: FakeApi = { "/api/config": { status: 200, body: { twitch: false } } };
 export const twitchOn: FakeApi = { "/api/config": { status: 200, body: { twitch: true } } };
