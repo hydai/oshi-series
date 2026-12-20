@@ -902,6 +902,169 @@ a.back-link {
   }
 }
 
+/* ---- Live ---- */
+
+/* A live answer has no strip and a narrower panel. Its two zones set their own spacing, so the body
+   adds none; a footnote, which follows them, takes the zones' side padding and centres like them. */
+.panel--live {
+  max-width: 720px;
+}
+
+.panel--live .panel__body {
+  padding: 0;
+}
+
+.panel--live .footnote {
+  margin-top: 0;
+  padding: 0 clamp(16px, 3vw, 28px) 18px;
+  text-align: center;
+}
+
+/* The sign and the sentence under it. The gap is the space between them, so the sentence has no
+   margin of its own here. */
+.live-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(20px, 4vw, 32px) clamp(16px, 3vw, 28px) 0;
+  text-align: center;
+}
+
+.live-head .lead {
+  margin-bottom: 0;
+}
+
+/* The red sign, with a glow of its own colour. Its dot blinks (see the end of this section). */
+.on-air {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.24em;
+  color: var(--on-tally);
+  background: var(--tally);
+  border-radius: 10px;
+  box-shadow: 0 0 36px -6px var(--tally);
+}
+
+.on-air__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--on-tally);
+}
+
+/* The screen and the viewer count. */
+.live-body {
+  padding: 18px clamp(16px, 3vw, 28px);
+}
+
+/* The frame around the screen is a link, but not the underlined kind the generic link rule draws:
+   `a.` makes this rule as specific as that one, and it comes later, so that rule's bottom border,
+   bottom padding and hover colours do not reach it. The text colour is for the alt text of a
+   thumbnail that does not load; it sits on the dark frame, as the digits do. */
+a.monitor {
+  position: relative;
+  display: block;
+  padding: 8px;
+  color: var(--digit);
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
+  border-radius: 16px;
+}
+
+/* A thumbnail, or the screen that stands in for one: 16:9 either way. */
+.monitor img,
+.monitor__screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+}
+
+.monitor img {
+  display: block;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Scanlines, and the play button in the middle. Only this screen has them: a thumbnail is left clean.
+   The white at these opacities is the one colour outside the theme's variables. */
+.monitor__screen {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 4px),
+    var(--screen);
+}
+
+.monitor__play {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--digit);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
+
+/* In the corner of the picture, 10px from its edges: the frame's 8px of padding, then 10px. */
+.monitor__live {
+  position: absolute;
+  top: calc(8px + 10px);
+  left: calc(8px + 10px);
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--on-tally);
+  background: var(--tally);
+  border-radius: 4px;
+}
+
+/* The count sits on the baseline of the words after it. It is the text colour; the words are muted. */
+.viewers {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.viewers__count {
+  font-family: var(--font-digits);
+  font-size: clamp(36px, 4vw, 48px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* With reduced motion the dot burns steadily, as the header lamp does. The blink keyframes are the
+   lamp's, defined with it. The monitor is a link, and the generic link rule's own transition replaces
+   the theme fade, so it lists the three properties again. */
+@media (prefers-reduced-motion: no-preference) {
+  .on-air__dot {
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  a.monitor {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+}
+
 /* ---- Footer ---- */
 
 .site-footer {

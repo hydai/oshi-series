@@ -203,6 +203,33 @@ describe("/last/:account", () => {
     expect(follow?.find("a").attributes("href")).toBe("https://www.twitch.tv/oshi_tw");
   });
 
+  it("puts up the ON AIR sign instead of a status strip", async () => {
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: live } });
+    expect(text(wrapper.find(".on-air"))).toBe("ON AIR");
+    expect(wrapper.find(".panel__strip").exists()).toBe(false);
+  });
+
+  it("shows a screen with a play button when there is no thumbnail", async () => {
+    const noThumbnail: LastLive = { ...live, stream: { ...live.stream, thumbnail: null } };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: noThumbnail } });
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(wrapper.find("a.monitor").attributes("href")).toBe("https://www.youtube.com/watch?v=now1");
+    expect(wrapper.find("a.monitor").attributes("aria-label")).toBe("前往直播");
+  });
+
+  it("leaves out the viewer count when it is unknown", async () => {
+    const unknown: LastLive = { ...live, stream: { ...live.stream, viewers: null } };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: unknown } });
+    expect(text(wrapper)).not.toContain("人正在觀看");
+  });
+
+  it("keeps the * and the footnote on a stale live answer", async () => {
+    const stale: LastLive = { ...live, coolingDownUntil: "2026-11-22T08:00:00.000Z" };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: stale } });
+    expect(text(wrapper.find("h1"))).toBe("NASA 正在 YouTube 直播中*");
+    expect(wrapper.find(".panel .footnote").exists()).toBe(true);
+  });
+
   it("drops an answer that arrives after the visitor has left the page", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     let answer!: (res: Response) => void;

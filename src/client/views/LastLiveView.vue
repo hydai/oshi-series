@@ -7,6 +7,7 @@ import { type FailedLookup, fetchLastLive } from "../api";
 import AppIcon from "../components/AppIcon.vue";
 import CounterDisplay from "../components/CounterDisplay.vue";
 import FailureNotice from "../components/FailureNotice.vue";
+import LiveScreen from "../components/LiveScreen.vue";
 import ResultPanel from "../components/ResultPanel.vue";
 import SecondsRuler from "../components/SecondsRuler.vue";
 import { elapsedParts, idleParts } from "../counter";
@@ -95,6 +96,7 @@ const links = computed<LinkItem[]>(() => {
 <template>
   <main class="page">
     <ResultPanel
+      :class="{ 'panel--live': result?.status === 'live' }"
       :chip="chip"
       dot
       :handle="typed?.id"
@@ -126,28 +128,13 @@ const links = computed<LinkItem[]>(() => {
         <SecondsRuler :second="elapsed.seconds" />
       </template>
 
-      <template v-else-if="result.status === 'live'">
-        <h1 class="lead"><strong>{{ result.channel.name }}</strong> 正在 {{ platformLabel }} 直播中<span
-          v-if="stale"
-          class="stale-mark"
-        >*</span></h1>
-        <a
-          v-if="result.stream.thumbnail"
-          class="thumbnail"
-          :href="result.stream.url"
-          target="_blank"
-          rel="noopener noreferrer"
-        ><img
-          :src="result.stream.thumbnail"
-          alt="直播畫面"
-          width="640"
-          height="360"
-        ></a>
-        <p
-          v-if="result.stream.viewers !== null"
-          class="note"
-        >{{ result.stream.viewers.toLocaleString("en-US") }} 人正在觀看</p>
-      </template>
+      <LiveScreen
+        v-else-if="result.status === 'live'"
+        :name="result.channel.name"
+        :platform="PLATFORMS[result.platform].label"
+        :stream="result.stream"
+        :stale="Boolean(stale)"
+      />
 
       <template v-else>
         <h1 class="lead"><strong>{{ result.channel.name }}</strong> 目前沒有直播紀錄<span
