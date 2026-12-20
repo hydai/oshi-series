@@ -1,15 +1,59 @@
-/* The oshi.tw look: white page, system fonts, #333 text, centred content,
-   thin-underlined links and grey arrows. */
+/* The On Air look: a broadcast desk, in a light or a dark theme. Every colour is a
+   variable, switched by <html data-theme> (set before the first paint by index.html,
+   then kept by theme.ts). Doto draws the big numbers, JetBrains Mono the Latin labels
+   and the system fonts the Chinese. */
 
 :root {
-  --text: #333;
-  --muted: #888;
-  --faint: #aaa;
-  --line: #ddd;
-  --link: #555;
-  --strong: #000;
-  --warn: #b5413b;
+  --bg: #E8EAED; /* page */
+  --panel: #F8F9FA; /* header, panels */
+  --panel-2: #EEF0F2; /* stat cards, switch track, key hover */
+  --line: #D3D7DD; /* borders, dividers */
+  --text: #111317;
+  --muted: #464C56; /* secondary text */
+  --dim: #59606B; /* captions, labels, footer */
+  --tile: #16181C; /* digit tiles, screen frame */
+  --tile-line: #16181C; /* digit tile border */
+  --digit: #F4F5F6; /* digits in a tile */
+  --tile-label: #A3A9B3; /* unit under a digit */
+  --tally: #C82812; /* the red light: live, the lookup key, the current tab */
+  --on-tally: #FFFFFF; /* text on red */
+  --tick: #C9CED5; /* unlit second ticks, an unlit lamp */
+  --screen: #22262C; /* the screen without a thumbnail */
+  --hinge: #050607; /* the flip line through a digit */
   color-scheme: light;
+
+  --font-text:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-digits: Doto, "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Old names, still read by the rules below. They resolve against whichever theme's
+     values apply, so the dark block need not repeat them. */
+  --faint: var(--dim);
+  --link: var(--muted);
+  --strong: var(--text);
+  --warn: var(--tally);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0B0C0E;
+  --panel: #121418;
+  --panel-2: #181B20;
+  --line: #262A31;
+  --text: #F1F2F4;
+  --muted: #A2A8B2;
+  --dim: #7F8691;
+  --tile: #1A1D22;
+  --tile-line: #2B2F37;
+  --digit: #F4F5F6;
+  --tile-label: #8C929C;
+  --tally: #FF4D2E;
+  --on-tally: #1A0603;
+  --tick: #2C3038;
+  --screen: #1E2227;
+  --hinge: #0B0C0E;
+  color-scheme: dark;
 }
 
 *,
@@ -26,11 +70,9 @@ html {
 }
 
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "PingFang TC", "Noto Sans TC",
-    "Microsoft JhengHei", sans-serif;
+  font-family: var(--font-text);
   color: var(--text);
-  background: #fff;
+  background: var(--bg);
   line-height: 1.6;
 }
 
@@ -54,8 +96,21 @@ button {
 }
 
 :focus-visible {
-  outline: 1px solid var(--faint);
-  outline-offset: 4px;
+  outline: 2px solid var(--tally);
+  outline-offset: 2px;
+}
+
+/* A change of theme fades. A rule below that sets its own `transition` replaces this
+   one, so it has to list these three properties as well. */
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
 }
 
 a,
