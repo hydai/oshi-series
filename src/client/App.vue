@@ -1,10 +1,20 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted } from "vue";
 import { RouterView, useRoute } from "vue-router";
+import SiteHeader from "./components/SiteHeader.vue";
+import { startTheme } from "./theme";
 
 const route = useRoute();
+
+let stopTheme: (() => void) | undefined;
+onMounted(() => {
+  stopTheme = startTheme();
+});
+onUnmounted(() => stopTheme?.());
 </script>
 
 <template>
+  <SiteHeader />
   <RouterView :key="route.fullPath" />
   <footer class="site-footer">
     <p class="credit">

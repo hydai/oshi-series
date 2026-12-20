@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { parseAccount } from "../../shared/accounts";
 import type { LastLive } from "../../shared/api";
 import { type FailedLookup, fetchLastLive } from "../api";
@@ -10,6 +11,7 @@ import { elapsedSince, pad2, shortUrl } from "../format";
 import { donationLinks, followLink, siteLink } from "../links";
 import { staleNote } from "../messages";
 import { MODES } from "../modes";
+import { showOnPage } from "../page-state";
 import { PLATFORMS } from "../platforms";
 import type { CounterPart, LinkItem } from "../types";
 
@@ -17,6 +19,8 @@ const props = defineProps<{ account: string }>();
 
 // Twitch logins are case-insensitive; links and lookups use the lowercase form.
 const account = parseAccount(props.account)?.id ?? props.account;
+// The header tells this page from the next by its path (see page-state.ts).
+const path = useRoute().path;
 const result = ref<LastLive | null>(null);
 const failure = ref<FailedLookup | null>(null);
 const now = ref(Date.now());
@@ -27,15 +31,18 @@ let mounted = true;
 onMounted(async () => {
   if (!parseAccount(props.account)) {
     failure.value = { error: "invalid_account" };
+    showOnPage(path, { failed: true });
     return;
   }
   const res = await fetchLastLive(account);
   if (!mounted) return;
   if (!res.ok) {
     failure.value = res;
+    showOnPage(path, { failed: true });
     return;
   }
   result.value = res.data;
+  if (res.data.status === "live") showOnPage(path, { live: true });
   document.title = `${res.data.channel.name}｜${MODES.last.title}`;
   if (res.data.status === "ended") {
     now.value = Date.now();

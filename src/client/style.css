@@ -140,6 +140,152 @@ a:focus-visible,
   margin: 0 0.5rem;
 }
 
+/* ---- Header ---- */
+
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px clamp(16px, 4vw, 32px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The brand and the tabs are links, but not the underlined kind the rule above draws. */
+.brand {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  border-bottom: 0;
+}
+
+.brand__host {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+}
+
+/* Dark until a live stream is on the page. */
+.lamp {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--tick);
+}
+
+.lamp[data-on="true"] {
+  background: var(--tally);
+}
+
+.tabs {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--tally);
+}
+
+.theme-switch {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.theme-switch__track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.theme-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.theme-switch[aria-checked="true"] .theme-switch__knob {
+  transform: translateX(20px);
+}
+
+/* With reduced motion the lamp burns steadily and the knob jumps into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .lamp[data-on="true"] {
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  /* This transition replaces the theme fade at the top of the file, so it lists the colours too. */
+  .theme-switch__knob {
+    transition:
+      transform 0.2s,
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+}
+
+/* Below 680px: the brand and the switch on the first row, the tabs centred on the second. */
+@media (max-width: 679.98px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
+
+  .brand__host,
+  .theme-switch__word {
+    display: none;
+  }
+}
+
 /* ---- Page ---- */
 
 .page {
