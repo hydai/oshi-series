@@ -8,6 +8,10 @@ import { renderAt } from "./render";
 const tabs = (wrapper: Awaited<ReturnType<typeof renderAt>>["wrapper"]) =>
   wrapper.findAll(".tabs a").map((a) => [a.text(), a.attributes("href"), a.attributes("aria-current") ?? null]);
 
+type Wrapper = Awaited<ReturnType<typeof renderAt>>["wrapper"];
+const themeButtons = (wrapper: Wrapper) => wrapper.findAll('[role="group"][aria-label="主題"] button');
+const pressed = (wrapper: Wrapper) => themeButtons(wrapper).map((b) => [b.text(), b.attributes("aria-pressed")]);
+
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -60,12 +64,19 @@ it("lights the lamp only while a live stream is on the page", async () => {
   expect(wrapper.find(".lamp").attributes("data-on")).toBe("false");
 });
 
-it("switches to dark and remembers it", async () => {
+it("offers classic, light and dark, with the theme on screen pressed", async () => {
   const { wrapper } = await renderAt("/", twitchOff);
-  const toggle = wrapper.find('[role="switch"]');
-  expect(toggle.attributes("aria-checked")).toBe("false");
-  await toggle.trigger("click");
-  expect(toggle.attributes("aria-checked")).toBe("true");
+  expect(pressed(wrapper)).toEqual([["經典", "false"], ["淺色", "true"], ["深色", "false"]]);
+  expect(wrapper.find('[role="switch"]').exists()).toBe(false);
+});
+
+it("switches to the theme clicked and remembers it", async () => {
+  const { wrapper } = await renderAt("/", twitchOff);
+  await themeButtons(wrapper)[0]?.trigger("click");
+  expect(pressed(wrapper)).toEqual([["經典", "true"], ["淺色", "false"], ["深色", "false"]]);
+  expect(document.documentElement.dataset.theme).toBe("classic");
+  expect(localStorage.getItem("theme")).toBe("classic");
+  await themeButtons(wrapper)[2]?.trigger("click");
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(localStorage.getItem("theme")).toBe("dark");
 });

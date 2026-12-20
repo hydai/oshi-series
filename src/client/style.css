@@ -6,7 +6,7 @@
 :root {
   --bg: #E8EAED; /* page */
   --panel: #F8F9FA; /* header, panels */
-  --panel-2: #EEF0F2; /* stat cards, switch track, key hover */
+  --panel-2: #EEF0F2; /* stat cards, key hover */
   --line: #D3D7DD; /* borders, dividers */
   --text: #111317;
   --muted: #464C56; /* secondary text */
@@ -200,56 +200,73 @@ a:focus-visible {
   border-bottom-color: var(--tally);
 }
 
-.theme-switch {
+.theme-picker {
   justify-self: end;
   display: flex;
-  align-items: center;
-  gap: 8px;
+}
+
+/* The look of the platform keys on the home page. The words are Chinese, so the type stays the
+   inherited text face, with no letter-spacing or capitals. */
+.theme-picker button {
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 2px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  padding: 0 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.12em;
   color: var(--dim);
-}
-
-.theme-switch__track {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--panel-2);
+  background: var(--panel);
   border: 1px solid var(--line);
+  border-radius: 0;
 }
 
-.theme-switch__knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+/* The buttons share the border between them: each overlaps the one before by 1px. */
+.theme-picker button + button {
+  margin-left: -1px;
+}
+
+.theme-picker button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.theme-picker button:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.theme-picker button[aria-pressed="true"] {
+  color: var(--panel);
   background: var(--text);
+  border-color: var(--text);
 }
 
-.theme-switch[aria-checked="true"] .theme-switch__knob {
-  transform: translateX(20px);
+/* A button is painted over the one before it, which would hide the right side of that one's focus
+   ring. The button with the focus rises above its neighbours. */
+.theme-picker button:focus-visible {
+  z-index: 1;
 }
 
-/* With reduced motion the lamp burns steadily and the knob jumps into place. */
+/* Under 320px the first row is too narrow for the brand and the three buttons at their full width, so
+   the buttons shrink toward their 44px minimum and a label breaks between its two characters. Less
+   padding, and no break, keep every label on one line. */
+@media (max-width: 319.98px) {
+  .theme-picker button {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* The pressed button differs from the others by its colour, its background and its border, and forced
+   colours replace all three. A line under the word keeps it apart. */
+@media (forced-colors: active) {
+  .theme-picker button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* With reduced motion the lamp burns steadily. */
 @media (prefers-reduced-motion: no-preference) {
   .lamp[data-on="true"] {
     animation: blink 1.2s steps(1) infinite;
-  }
-
-  /* This transition replaces the theme fade at the top of the file, so it lists the colours too. */
-  .theme-switch__knob {
-    transition:
-      transform 0.2s,
-      background-color 0.25s,
-      border-color 0.25s,
-      color 0.25s;
   }
 
   @keyframes blink {
@@ -259,7 +276,7 @@ a:focus-visible {
   }
 }
 
-/* Below 680px: the brand and the switch on the first row, the tabs centred on the second. */
+/* Below 680px: the brand and the theme buttons on the first row, the tabs centred on the second. */
 @media (max-width: 679.98px) {
   .site-header {
     grid-template-columns: 1fr auto;
@@ -271,8 +288,7 @@ a:focus-visible {
     justify-content: center;
   }
 
-  .brand__host,
-  .theme-switch__word {
+  .brand__host {
     display: none;
   }
 }

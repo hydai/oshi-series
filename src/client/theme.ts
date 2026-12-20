@@ -29,7 +29,7 @@ const theme = ref<Theme>(savedTheme() ?? systemTheme());
 // so savedTheme() alone cannot tell a pick from no pick. startTheme() begins a visit afresh.
 let picked = false;
 
-/** The theme on screen. Change it with applyTheme or toggleTheme. */
+/** The theme on screen. Change it with applyTheme or chooseTheme. */
 export const currentTheme: Readonly<Ref<Theme>> = readonly(theme);
 
 /** Shows `next`, without saving it. */
@@ -48,11 +48,6 @@ export function chooseTheme(next: Theme): void {
   } catch {
     // Storage is blocked (some private modes): the pick is not saved but lasts for this visit.
   }
-}
-
-/** Switches to the other theme and remembers the choice. */
-export function toggleTheme(): void {
-  chooseTheme(theme.value === "dark" ? "light" : "dark");
 }
 
 /**

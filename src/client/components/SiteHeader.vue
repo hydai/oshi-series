@@ -4,10 +4,15 @@ import { RouterLink, useRoute } from "vue-router";
 import { parseAccount } from "../../shared/accounts";
 import { type Mode, MODES } from "../modes";
 import { pageState } from "../page-state";
-import { currentTheme, toggleTheme } from "../theme";
+import { chooseTheme, currentTheme, type Theme } from "../theme";
 
 const route = useRoute();
 const tabOrder: Mode[] = ["last", "recent"];
+const themeChoices: { theme: Theme; label: string }[] = [
+  { theme: "classic", label: "經典" },
+  { theme: "light", label: "淺色" },
+  { theme: "dark", label: "深色" },
+];
 
 const mode = computed<Mode>(() => (route.name === "home-recent" || route.name === "recent" ? "recent" : "last"));
 const otherMode = computed<Mode>(() => (mode.value === "last" ? "recent" : "last"));
@@ -53,17 +58,18 @@ const tabTo = (m: Mode) => (m === mode.value ? route.path : otherTo.value);
         :to="tabTo(m)"
       >{{ MODES[m].tab }}</RouterLink>
     </nav>
-    <button
-      type="button"
-      class="theme-switch"
-      role="switch"
-      :aria-checked="currentTheme === 'dark'"
-      aria-label="深色模式"
-      @click="toggleTheme"
+    <div
+      class="theme-picker"
+      role="group"
+      aria-label="主題"
     >
-      <span class="theme-switch__word">LIGHT</span>
-      <span class="theme-switch__track"><span class="theme-switch__knob" /></span>
-      <span class="theme-switch__word">DARK</span>
-    </button>
+      <button
+        v-for="choice in themeChoices"
+        :key="choice.theme"
+        type="button"
+        :aria-pressed="currentTheme === choice.theme"
+        @click="chooseTheme(choice.theme)"
+      >{{ choice.label }}</button>
+    </div>
   </header>
 </template>
