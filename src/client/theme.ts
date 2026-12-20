@@ -1,25 +1,25 @@
 import { readonly, ref, type Ref } from "vue";
 
-export type Theme = "light" | "dark";
+export type Theme = "classic" | "light" | "dark";
 
 // The key, the query and the colors are repeated in the inline script of
 // index.html, which picks the theme before the first paint. Keep them in step.
 const STORAGE_KEY = "theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-const THEME_COLOR: Record<Theme, string> = { light: "#F8F9FA", dark: "#121418" };
+const THEME_COLOR: Record<Theme, string> = { classic: "#ffffff", light: "#F8F9FA", dark: "#121418" };
 
 /** The visitor's saved theme; null when nothing valid is saved or storage is blocked. */
 export function savedTheme(): Theme | null {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : null;
+    return value === "classic" || value === "light" || value === "dark" ? value : null;
   } catch {
     return null;
   }
 }
 
 /** What the system prefers; light where there is no matchMedia (jsdom). */
-export function systemTheme(): Theme {
+export function systemTheme(): "light" | "dark" {
   return typeof window.matchMedia === "function" && window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
 }
 
@@ -39,9 +39,8 @@ export function applyTheme(next: Theme): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
 }
 
-/** Switches to the other theme and remembers the choice. */
-export function toggleTheme(): void {
-  const next: Theme = theme.value === "dark" ? "light" : "dark";
+/** Shows `next` and remembers it; from then on this visit no longer follows the system. */
+export function chooseTheme(next: Theme): void {
   applyTheme(next);
   picked = true;
   try {
@@ -49,6 +48,11 @@ export function toggleTheme(): void {
   } catch {
     // Storage is blocked (some private modes): the pick is not saved but lasts for this visit.
   }
+}
+
+/** Switches to the other theme and remembers the choice. */
+export function toggleTheme(): void {
+  chooseTheme(theme.value === "dark" ? "light" : "dark");
 }
 
 /**

@@ -18,12 +18,12 @@
         try {
           theme = localStorage.getItem("theme");
         } catch (e) {}
-        if (theme !== "light" && theme !== "dark") {
+        if (theme !== "classic" && theme !== "light" && theme !== "dark") {
           theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#121418" : "#F8F9FA");
+        if (meta) meta.setAttribute("content", theme === "classic" ? "#ffffff" : theme === "dark" ? "#121418" : "#F8F9FA");
       })();
     </script>
     <meta name="google" content="notranslate">
