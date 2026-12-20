@@ -111,15 +111,24 @@ a {
   text-decoration: none;
   border-bottom: 1px solid var(--line);
   padding-bottom: 1px;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
 }
 
 a:hover,
 a:focus-visible {
   color: var(--text);
   border-color: var(--text);
+}
+
+/* A link's own `transition` replaces the theme fade above, so it lists that fade's three properties
+   again, and the colour of the footer's underline, which a hover and a change of theme both move. */
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      text-decoration-color 0.25s;
+  }
 }
 
 /* ---- Header ---- */
@@ -822,18 +831,6 @@ a.back-link {
   border-radius: 10px;
 }
 
-/* The generic link rule's own transition replaces the theme fade, and these two have a background
-   to fade, so they list the three properties again. */
-@media (prefers-reduced-motion: no-preference) {
-  a.readout,
-  a.back-link {
-    transition:
-      background-color 0.25s,
-      border-color 0.25s,
-      color 0.25s;
-  }
-}
-
 /* ---- Live ---- */
 
 /* A live answer has no strip and a narrower panel. Its two zones set their own spacing, so the body
@@ -982,18 +979,10 @@ a.monitor {
 }
 
 /* With reduced motion the dot burns steadily, as the header lamp does. The blink keyframes are the
-   lamp's, defined with it. The monitor is a link, and the generic link rule's own transition replaces
-   the theme fade, so it lists the three properties again. */
+   lamp's, defined with it. */
 @media (prefers-reduced-motion: no-preference) {
   .on-air__dot {
     animation: blink 1.2s steps(1) infinite;
-  }
-
-  a.monitor {
-    transition:
-      background-color 0.25s,
-      border-color 0.25s,
-      color 0.25s;
   }
 }
 
