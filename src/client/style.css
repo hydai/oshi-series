@@ -500,22 +500,50 @@ h1 {
 /* ---- Footer ---- */
 
 .site-footer {
-  padding: 1.5rem 1rem 2rem;
+  padding: 18px 16px 26px;
   text-align: center;
-  font-size: 0.75rem;
-  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--dim);
 }
 
+/* Links here underline with text-decoration, not the border the generic link rule draws. */
 .site-footer a {
   color: var(--muted);
+  border-bottom: 0;
+  padding-bottom: 0;
+  text-underline-offset: 3px;
 }
 
-.site-footer .dot {
-  margin: 0 0.5rem;
+/* This link sits inside a sentence, so colour alone cannot tell it from the words around
+   it (WCAG 1.4.1). It keeps a faint underline that darkens on hover. */
+.site-footer .credit a {
+  text-decoration: underline var(--line);
 }
 
-.site-footer .credit {
-  margin-bottom: 0.375rem;
+.site-footer .credit a:hover {
+  text-decoration-color: var(--muted);
+}
+
+/* The three standalone links: at least 44px tall and wide, set apart by the gap, underlined only on
+   hover. The short oshi.tw takes the minimum width, with its text centred in it. */
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+}
+
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.site-footer__links a:hover {
+  text-decoration: underline;
 }
 
 .visually-hidden {

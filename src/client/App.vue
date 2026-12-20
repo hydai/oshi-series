@@ -24,21 +24,13 @@ onUnmounted(() => stopTheme?.());
         rel="noopener noreferrer"
       >starknows/oshi-series</a>
     </p>
-    <p>
+    <p class="site-footer__links">
       <a href="https://oshi.tw">oshi.tw</a>
-      <span
-        class="dot"
-        aria-hidden="true"
-      >·</span>
       <a
         href="https://www.youtube.com/t/terms"
         target="_blank"
         rel="noopener noreferrer"
       >YouTube 服務條款</a>
-      <span
-        class="dot"
-        aria-hidden="true"
-      >·</span>
       <a
         href="https://policies.google.com/privacy"
         target="_blank"

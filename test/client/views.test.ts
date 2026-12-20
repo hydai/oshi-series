@@ -257,6 +257,20 @@ describe("footer", () => {
     expect(text(footer)).toContain("改寫自 starknows/oshi-series");
     expect(footer.find('a[href="https://github.com/starknows/oshi-series"]').exists()).toBe(true);
   });
+
+  // The YouTube API terms require both links.
+  it.each([
+    ["YouTube 服務條款", "https://www.youtube.com/t/terms"],
+    ["Google 隱私權政策", "https://policies.google.com/privacy"],
+  ])("keeps the %s link, opening in a new tab", async (label, href) => {
+    const { wrapper } = await renderAt("/", twitchOff);
+    const link = wrapper.find("footer").find(`a[href="${href}"]`);
+
+    expect(link.exists()).toBe(true);
+    expect(link.text()).toBe(label);
+    expect(link.attributes("target")).toBe("_blank");
+    expect(link.attributes("rel")).toBe("noopener noreferrer");
+  });
 });
 
 describe("routing", () => {
