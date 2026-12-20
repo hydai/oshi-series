@@ -153,7 +153,7 @@ src/
 │   ├── cache.ts        KV 快取
 │   ├── youtube/        Data API 呼叫與「多久沒開台／最近開了多久」的計算
 │   └── twitch.ts       Helix API（選用）
-└── client/      Vue 網頁（views/ 三個畫面、style.css 外觀）
+└── client/      Vue 網頁（views/ 三個畫面、style.css 外觀、classic.css 經典主題）
 test/
 ├── worker/      Worker 測試
 └── client/      網頁測試
