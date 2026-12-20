@@ -279,3 +279,366 @@
   text-decoration-thickness: 1px;
   text-decoration-skip-ink: none;
 }
+
+/* ---- Results ---- */
+
+/* No panel: an answer is plain text in the middle of the page, as it was before the redesign. The old
+   page was a column of flex items, whose margins do not collapse, so the panel, its body and the keys
+   are columns too, and the margins below are the old page's own. The panel and the zones of a live
+   answer stay as wide as the page, so that the thumbnail's min(100%, 28rem) is a share of the page, as
+   it was; what is in them is centred, each part as wide as its content. */
+:root[data-theme="classic"] .panel {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+:root[data-theme="classic"] .panel__body,
+:root[data-theme="classic"] .live-head,
+:root[data-theme="classic"] .live-body,
+:root[data-theme="classic"] .keys {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+}
+
+:root[data-theme="classic"] .live-head,
+:root[data-theme="classic"] .live-body {
+  align-self: stretch;
+}
+
+/* On Air's decoration: the strip with the state and the account, the sign and the badge of a live
+   stream, and the ruler of seconds. */
+:root[data-theme="classic"] .panel__strip,
+:root[data-theme="classic"] .on-air,
+:root[data-theme="classic"] .monitor__live,
+:root[data-theme="classic"] .ruler {
+  display: none;
+}
+
+/* ---- The sentence, the counter and what goes with them ---- */
+
+:root[data-theme="classic"] .lead {
+  max-width: 32rem;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+:root[data-theme="classic"] .lead strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 30rem) {
+  :root[data-theme="classic"] .lead {
+    font-size: 1.125rem;
+  }
+}
+
+/* "查詢中…" stands alone, with no margin that would push it off the middle. */
+:root[data-theme="classic"] .status {
+  margin-bottom: 0;
+  font-size: 1.125rem;
+  color: var(--dim);
+}
+
+/* The reason of an error, right under its sentence: the negative margin undoes the sentence's own. */
+:root[data-theme="classic"] .note {
+  margin: -1rem 0 2rem;
+  font-size: 1rem;
+  color: var(--classic-soft);
+  text-wrap: balance;
+}
+
+:root[data-theme="classic"] .stale-mark {
+  margin-left: 0.1em;
+  color: var(--classic-soft);
+}
+
+:root[data-theme="classic"] .footnote {
+  max-width: 28rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--classic-soft);
+  text-wrap: balance;
+}
+
+/* One line of big numbers. A row of flex items replaces On Air's grid, and with it the 2 x 2 under
+   600px, which a flex container ignores. The tiles are in two groups: the line breaks between the
+   groups and never inside one. The gap between the groups is the column-gap, and the one between the
+   tiles of a group is the margin below. */
+:root[data-theme="classic"] .counter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0;
+  column-gap: 0.15em;
+  margin-bottom: 2rem;
+  font-size: clamp(2.75rem, 11vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+:root[data-theme="classic"] .counter__group {
+  display: block;
+  white-space: nowrap;
+}
+
+/* A tile is a few words in the line, not a box. On Air makes every tile a size container, whose width
+   does not come from its words; a tile here is sized by its words, so it must not be one. */
+:root[data-theme="classic"] .tile {
+  display: inline;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  container-type: normal;
+}
+
+:root[data-theme="classic"] .tile + .tile {
+  margin-left: 0.15em;
+}
+
+/* The number is the counter's own text, without the line through its middle that a flip clock has. */
+:root[data-theme="classic"] .tile__value {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+:root[data-theme="classic"] .tile__value::before {
+  content: none;
+}
+
+/* The unit is small and grey. Its English caption is On Air's. */
+:root[data-theme="classic"] .tile__unit {
+  font-size: 0.3em;
+  font-weight: 400;
+  line-height: inherit;
+  letter-spacing: 0;
+  color: var(--classic-soft);
+}
+
+:root[data-theme="classic"] .tile__unit::after {
+  content: none;
+}
+
+/* "共 12 場" and the longest stream, two lines of plain words where the old page had one grey note: the
+   same margins as that note. The words of a line follow the size and colour of the line. */
+:root[data-theme="classic"] .readouts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: -1rem 0 2rem;
+}
+
+:root[data-theme="classic"] .readout {
+  display: block;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--classic-soft);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+:root[data-theme="classic"] .readout__label,
+:root[data-theme="classic"] .readout__value,
+:root[data-theme="classic"] .readout__num {
+  display: inline;
+  margin-top: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+:root[data-theme="classic"] .readout__label::after {
+  content: none;
+}
+
+/* The longest stream is a link, 44px tall, so its line is drawn under the words and not as a border.
+   The words are one line of text, centred in a line box of that height, so that the line runs under all
+   of them, the space between the label and the figures included. */
+:root[data-theme="classic"] a.readout {
+  min-width: 44px;
+  line-height: 44px;
+  color: var(--muted);
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* ---- Keys and the way back ---- */
+
+/* The keys are a column of links, one to a line at every width, with no cell, divider or background on
+   hover. Each is 44px tall, which is room enough between two lines: the .5rem that the old list put
+   above and below an item is not added to it. The one with `data-accent` is red and bold in On Air;
+   these rules are more specific than that one's, so it is plain here like the others. */
+:root[data-theme="classic"] .keys {
+  background: none;
+  border-top: 0;
+}
+
+:root[data-theme="classic"] .keys li {
+  display: block;
+  margin: 0;
+  background: none;
+}
+
+/* The label and its note are a row here, where On Air has them in a column, and not running text: they
+   stay boxes of their own, so that a screen reader says "贊助主播 綠界" as it does in On Air. The space
+   between them in the markup has an empty text node beside it, and Chrome leaves such a space out of a
+   name when the two are inline. The words share a baseline, and the line is centred in the 44px. */
+:root[data-theme="classic"] .keys a {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.25em;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Without the panel's edge to clip it, the ring of a key can be drawn outside, as everywhere else. */
+:root[data-theme="classic"] .keys a:focus-visible {
+  outline-offset: 2px;
+}
+
+/* The line is under the label alone: not under the note, which follows it on the same line. */
+:root[data-theme="classic"] .keys__label {
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* On a hover the line fades with the words, as the line of a link does. The label is a span, so it has
+   only the theme fade of style.css, which leaves out `text-decoration-color`: this transition lists the
+   four properties of a link's. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="classic"] .keys__label {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      text-decoration-color 0.25s;
+  }
+}
+
+:root[data-theme="classic"] .keys__note {
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+
+/* "查詢其他頻道" is a link like the others, with its line under the words. */
+:root[data-theme="classic"] a.back-link {
+  justify-content: center;
+  min-width: 44px;
+  margin-top: 2rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* ---- A live stream ---- */
+
+/* The thumbnail is the picture and nothing around it. */
+:root[data-theme="classic"] a.monitor {
+  display: block;
+  width: min(100%, 28rem);
+  margin-bottom: 1.5rem;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+:root[data-theme="classic"] .monitor img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* Without a thumbnail there is nothing to show: the screen On Air draws in its place is decoration, and
+   the key "前往直播" goes to the same place. A rule of its own, so that a browser that does not know :has()
+   drops only this one. */
+:root[data-theme="classic"] a.monitor:not(:has(img)) {
+  display: none;
+}
+
+/* The count of viewers is a line of grey words, with the number in the same size. */
+:root[data-theme="classic"] .viewers {
+  display: block;
+  margin: -1rem 0 2rem;
+  font-size: 1rem;
+  color: var(--classic-soft);
+}
+
+:root[data-theme="classic"] .viewers__count {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* ---- Hover and focus of the links above ---- */
+
+/* The colour given above to each of these links is as specific as the rule of every page that darkens a
+   link on hover and focus, and comes after it, so it would win over that rule. Each link therefore says
+   the darker colour again: the text and its line go to black together. The thumbnail needs none, since
+   its colour shows only as the alt text of a picture that did not load. */
+:root[data-theme="classic"] .keys a:hover,
+:root[data-theme="classic"] .keys a:focus-visible {
+  color: var(--classic-strong);
+  background: none;
+}
+
+:root[data-theme="classic"] .keys a:hover .keys__label,
+:root[data-theme="classic"] .keys a:focus-visible .keys__label {
+  text-decoration-color: var(--classic-strong);
+}
+
+:root[data-theme="classic"] a.readout:hover,
+:root[data-theme="classic"] a.readout:focus-visible,
+:root[data-theme="classic"] a.back-link:hover,
+:root[data-theme="classic"] a.back-link:focus-visible {
+  color: var(--classic-strong);
+  text-decoration-color: var(--classic-strong);
+}
