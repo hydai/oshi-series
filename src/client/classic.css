@@ -1,0 +1,281 @@
+/* The classic look: the page as it was before the On Air redesign, white with the system fonts and
+   plain underlined links, laid over the same markup by CSS alone. <html data-theme="classic"> turns
+   it on (theme.ts). The file loads after style.css and every selector starts with
+   :root[data-theme="classic"], which makes a rule here win over the rule of style.css for the same
+   element, and keeps it out of the light and dark themes.
+
+   Only some of On Air's variables are set below. The red and the tiles (--tally, --on-tally, --tile,
+   --digit and the rest) keep their On Air values on purpose: a decoration this file forgets to hide
+   then shows up red or dark, where it is easy to see. */
+
+:root[data-theme="classic"] {
+  color-scheme: light;
+
+  --bg: #fff;
+  --panel: #fff;
+  --panel-2: #fff;
+  --line: #ddd; /* the line under a link and under the input */
+  --text: #333;
+  --muted: #555; /* the link colour, which On Air also gives the headline sentence of a result */
+  --dim: #767676; /* the faintest text: labels, footer, hints */
+
+  /* The system fonts only, so that the browser downloads neither of On Air's. */
+  --font-mono: var(--font-text);
+  --font-digits: var(--font-text);
+
+  --classic-strong: #000; /* a link on hover or with the focus */
+  --classic-soft: #6b6b6b; /* secondary text */
+  --classic-warn: #b5413b; /* an error */
+}
+
+/* ---- Every page ---- */
+
+/* On Air's ring is already 2px wide with a 2px gap; classic changes its colour. */
+:root[data-theme="classic"] :focus-visible {
+  outline-color: var(--text);
+}
+
+:root[data-theme="classic"] a:hover,
+:root[data-theme="classic"] a:focus-visible {
+  color: var(--classic-strong);
+  border-color: var(--classic-strong);
+}
+
+/* Classic has no icons, and AppIcon draws every svg on the page. */
+:root[data-theme="classic"] svg {
+  display: none;
+}
+
+/* The empty tiles: on the home page, while a lookup is on its way, and for an answer with no stream. */
+:root[data-theme="classic"] .counter[data-idle] {
+  display: none;
+}
+
+/* ---- Header ---- */
+
+:root[data-theme="classic"] .site-header {
+  background: none;
+  border-bottom: 0;
+}
+
+:root[data-theme="classic"] .brand {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+:root[data-theme="classic"] .brand__host {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+:root[data-theme="classic"] .lamp {
+  display: none;
+}
+
+/* The tabs, the theme buttons and the platform keys of the home page are plain words: grey, darker on
+   hover, and a line under the one that is on. All of them are 44px tall, so the line is drawn under
+   the text and not as a border at the bottom of the box. */
+:root[data-theme="classic"] .tabs a,
+:root[data-theme="classic"] .theme-picker button,
+:root[data-theme="classic"] .platforms button {
+  font-weight: 400;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+:root[data-theme="classic"] .tabs a:hover,
+:root[data-theme="classic"] .theme-picker button:hover,
+:root[data-theme="classic"] .platforms button:hover {
+  color: var(--text);
+}
+
+:root[data-theme="classic"] .tabs a[aria-current="page"],
+:root[data-theme="classic"] .theme-picker button[aria-pressed="true"],
+:root[data-theme="classic"] .platforms button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--text);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme="classic"] .tabs a,
+:root[data-theme="classic"] .theme-picker button {
+  font-size: 14px;
+}
+
+/* Three words with room between them, not three joined keys. Each is as wide as the 44px minimum, so
+   the words are 24px apart, as on the home page. */
+:root[data-theme="classic"] .theme-picker {
+  gap: 8px;
+}
+
+:root[data-theme="classic"] .theme-picker button {
+  padding: 0 8px;
+  margin-left: 0;
+}
+
+/* ---- Home ---- */
+
+/* The title is the old one: the same size, with the same room below it. */
+:root[data-theme="classic"] .home h1 {
+  margin: 0 0 2rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+@media (max-width: 30rem) {
+  :root[data-theme="classic"] .home h1 {
+    font-size: 1.625rem;
+  }
+}
+
+:root[data-theme="classic"] .platforms {
+  gap: 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+:root[data-theme="classic"] .platforms button {
+  min-width: 44px;
+  padding: 0;
+  margin-left: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* No box: the input is a line with the search link beside it. The focus is shown by the line under
+   the input, and by the outline that On Air's box keeps, transparent, for forced colours. */
+:root[data-theme="classic"] .lookup {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  width: min(100%, 20rem);
+  margin-top: 0;
+  /* As wide as the gap plus the word on the button, so that the input itself is centred. */
+  padding-left: 3rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="classic"] .lookup input {
+  height: auto;
+  min-height: 44px;
+  /* More room above the text than below it, so the text sits close to its line. */
+  padding: 0.75rem 0.25rem 0.25rem;
+  font-size: 1.125rem;
+  text-align: center;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+:root[data-theme="classic"] .lookup input:focus {
+  border-bottom-color: var(--text);
+}
+
+:root[data-theme="classic"] .lookup input[aria-invalid="true"] {
+  border-bottom-color: var(--classic-warn);
+}
+
+/* The search button looks like a link. It is 44px wide, but the word on it, 2rem wide, is not: the
+   negative margin takes back the room the box has to the left and the right of the word, so that the
+   input beside it keeps its width and its place in the middle. The room follows the root font size,
+   and is none once the word is 44px wide or more. */
+:root[data-theme="classic"] .submit {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 min(0px, calc((2rem - 44px) / 2));
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border-radius: 0;
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme="classic"] .submit:hover,
+:root[data-theme="classic"] .submit:focus-visible {
+  color: var(--classic-strong);
+  text-decoration-color: var(--classic-strong);
+}
+
+/* On a hover the word and the line under it move together, as they do on a link. The button is not a
+   link, so it has only the theme fade of style.css, which leaves out `text-decoration-color`: this
+   transition lists the four properties of a link's. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="classic"] .submit {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      text-decoration-color 0.25s;
+  }
+}
+
+:root[data-theme="classic"] .hint,
+:root[data-theme="classic"] .warning {
+  max-width: 20rem;
+  font-size: 0.875rem;
+}
+
+:root[data-theme="classic"] .hint {
+  color: var(--classic-soft);
+}
+
+:root[data-theme="classic"] .warning {
+  color: var(--classic-warn);
+}
+
+/* A button in the middle of a sentence, a link with a dashed line. It is exempt from the 44px minimum,
+   so its line is a border. */
+:root[data-theme="classic"] .example {
+  padding-bottom: 1px;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--line);
+}
+
+:root[data-theme="classic"] .example:hover,
+:root[data-theme="classic"] .example:focus-visible {
+  color: var(--classic-strong);
+  border-bottom-color: var(--classic-strong);
+}
+
+/* ---- Footer ---- */
+
+:root[data-theme="classic"] .site-footer a {
+  color: var(--classic-soft);
+}
+
+:root[data-theme="classic"] .site-footer a:hover,
+:root[data-theme="classic"] .site-footer a:focus-visible {
+  color: var(--classic-strong);
+  text-decoration-color: var(--classic-strong);
+}
+
+/* The three standalone links are underlined all the time, as every link of the old footer was, with
+   the line under the text, because they are 44px tall. The link in the sentence above them keeps On
+   Air's line. Space tells the three apart, not the dots of the old footer: a dot drawn by CSS would
+   be part of a link, or be left at the end of a line when the links wrap. */
+:root[data-theme="classic"] .site-footer__links a {
+  text-decoration-line: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+}
