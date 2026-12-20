@@ -113,9 +113,7 @@ button {
   }
 }
 
-a,
-.submit,
-.example {
+a {
   color: var(--link);
   text-decoration: none;
   border-bottom: 1px solid var(--line);
@@ -126,11 +124,7 @@ a,
 }
 
 a:hover,
-a:focus-visible,
-.submit:hover,
-.submit:focus-visible,
-.example:hover,
-.example:focus-visible {
+a:focus-visible {
   color: var(--strong);
   border-color: var(--strong);
 }
@@ -347,83 +341,167 @@ h1 {
 
 /* ---- Home ---- */
 
+/* One column: the empty tiles, the title, the platform keys, the search box and its hint. Each
+   child sets its own margin-top. */
+.home {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* The empty tiles are a smaller, flat version of the result tiles: no border, no flip line, no
+   English caption, and always one row. The Results section below comes later in the file, so
+   these selectors are a notch more specific to win. */
+.home .counter[data-tiles] {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  /* The title's own margin-top is the gap below the tiles. */
+  margin: 0 auto;
+}
+
+.home .tile {
+  gap: 4px;
+  padding: 12px 0 8px;
+  border: 0;
+  border-radius: 10px;
+}
+
+.home .tile__value {
+  font-size: 30px;
+}
+
+.home .tile__value::before,
+.home .tile__unit::after {
+  content: none;
+}
+
+.home .tile__unit {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+/* Scoped to .home so that it beats the generic h1 rules, including the one under 30rem. */
+.home h1 {
+  margin: 26px 0 0;
+  font-size: clamp(28px, 4.6vw, 40px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
 .platforms {
   display: flex;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-top: 24px;
 }
 
+/* The type is set here, not on .platforms: a button does not inherit letter-spacing or
+   text-transform. */
 .platforms button {
-  color: var(--faint);
-  padding-bottom: 1px;
-  border-bottom: 1px solid transparent;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
+  min-height: 44px;
+  padding: 0 18px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px 0 0 10px;
 }
 
-.platforms button:hover {
-  color: var(--text);
+/* The two keys share the border between them: the second overlaps the first by 1px. */
+.platforms button + button {
+  margin-left: -1px;
+  border-radius: 0 10px 10px 0;
 }
 
 .platforms button[aria-pressed="true"] {
-  color: var(--text);
+  color: var(--panel);
+  background: var(--text);
   border-color: var(--text);
 }
 
+/* The box shows the focus, not the input inside it, and turns red for a bad account. The search
+   button is not clipped by the box (overflow: hidden would cut its focus ring), so it rounds its
+   own outer corners instead. */
 .lookup {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  width: min(100%, 20rem);
-  /* As wide as the gap plus the button, so the input itself is centred. */
-  padding-left: 3rem;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* Forced colours drop the shadow and repaint the border in system colours, which would leave no sign
+   of the focus. They do paint an outline, in a system colour, so this one is transparent: invisible
+   normally, there when it counts. */
+.lookup:focus-within {
+  border-color: var(--tally);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tally) 25%, transparent);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.lookup:has(input[aria-invalid="true"]) {
+  border-color: var(--tally);
 }
 
 .lookup input {
   flex: 1;
   min-width: 0;
-  padding: 0.25rem;
-  font-size: 1.125rem;
-  text-align: center;
+  height: 54px;
+  padding: 0 16px;
+  font-family: var(--font-mono);
+  font-size: 16px;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
   outline: none;
-  transition: border-color 0.2s;
 }
 
 .lookup input::placeholder {
-  color: var(--faint);
-}
-
-.lookup input:focus {
-  border-color: var(--text);
-}
-
-.lookup input[aria-invalid="true"] {
-  border-color: var(--warn);
+  color: var(--dim);
 }
 
 .submit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 700;
   white-space: nowrap;
+  color: var(--on-tally);
+  background: var(--tally);
+  /* The box's 12px corner less its 1px border. */
+  border-radius: 0 11px 11px 0;
 }
 
 .hint,
 .warning {
-  max-width: 20rem;
-  margin-top: 0.75rem;
-  font-size: 0.875rem;
-  color: var(--muted);
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--dim);
 }
 
 .warning {
-  color: var(--warn);
+  color: var(--tally);
 }
 
+/* A button in the middle of a sentence, so it is exempt from the 44px minimum. */
 .example {
-  border-bottom-style: dashed;
+  font-family: var(--font-mono);
+  color: var(--text);
+  border-bottom: 1px dashed var(--dim);
 }
 
 /* ---- Results ---- */

@@ -64,6 +64,25 @@ describe("home", () => {
     await flushPromises();
     expect(router.currentRoute.value.params.account).toBe("shroud");
   });
+
+  it("shows four idle tiles on the last-live home, hidden from screen readers", async () => {
+    const { wrapper } = await renderAt("/", twitchOff);
+    const tiles = wrapper.find('.counter[aria-hidden="true"]');
+    expect(tiles.findAll(".tile")).toHaveLength(4);
+    expect(text(tiles)).toBe("-- 天 -- 時 -- 分 -- 秒");
+  });
+
+  it("shows three idle tiles on the recent home", async () => {
+    const { wrapper } = await renderAt("/recent", twitchOff);
+    expect(wrapper.findAll('.counter[aria-hidden="true"] .tile')).toHaveLength(3);
+  });
+
+  it("leaves switching modes to the header", async () => {
+    const { wrapper } = await renderAt("/", twitchOff);
+    // Search from `main` itself. `wrapper.find('main a[href="/recent"]')` would pass whatever `main`
+    // held: the wrapper runs it from each root element, and jsdom matches nothing for it from `main`.
+    expect(wrapper.find("main").find('a[href="/recent"]').exists()).toBe(false);
+  });
 });
 
 describe("/last/:account", () => {

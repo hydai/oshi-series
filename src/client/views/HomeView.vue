@@ -3,8 +3,9 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { accountFromInput, type Platform } from "../../shared/accounts";
 import { fetchConfig } from "../api";
-import LinkList from "../components/LinkList.vue";
-import { siteLink } from "../links";
+import AppIcon from "../components/AppIcon.vue";
+import CounterDisplay from "../components/CounterDisplay.vue";
+import { idleParts } from "../counter";
 import { type Mode, MODES } from "../modes";
 import { PLATFORMS } from "../platforms";
 
@@ -18,8 +19,8 @@ const input = ref("");
 const invalid = ref(false);
 
 const ui = computed(() => PLATFORMS[platform.value]);
-const otherMode = computed<Mode>(() => (props.mode === "last" ? "recent" : "last"));
-const shortcuts = computed(() => [siteLink(MODES[otherMode.value].title, MODES[otherMode.value].home)]);
+// A computed, so typing in the box does not hand the tiles a new array on every keystroke.
+const tiles = computed(() => idleParts(props.mode));
 
 onMounted(async () => {
   const config = await fetchConfig();
@@ -47,7 +48,11 @@ function submit() {
 </script>
 
 <template>
-  <main class="page">
+  <main class="page home">
+    <CounterDisplay
+      :parts="tiles"
+      idle
+    />
     <h1>{{ MODES[mode].title }}</h1>
 
     <div
@@ -90,7 +95,10 @@ function submit() {
       <button
         type="submit"
         class="submit"
-      >查詢</button>
+      >查詢<AppIcon
+        name="play"
+        :size="12"
+      /></button>
     </form>
 
     <p
@@ -110,10 +118,5 @@ function submit() {
         @click="fillExample"
       >{{ ui.examples[mode] }}</button>
     </p>
-
-    <LinkList
-      class="shortcuts"
-      :items="shortcuts"
-    />
   </main>
 </template>

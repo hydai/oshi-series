@@ -8,6 +8,9 @@ export interface LinkItem {
   to?: string;
 }
 
+/** The pictures AppIcon can draw. */
+export type IconName = "follow" | "stream" | "play" | "donate" | "back" | "external";
+
 /** One tile of the big counter, e.g. "04" "時" "HRS". */
 export interface CounterPart {
   value: string;
