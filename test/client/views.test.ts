@@ -311,6 +311,7 @@ describe("/recent/:account", () => {
 
     expect(text(wrapper.find("h1"))).toBe("最近 30 天內 NASA 在 YouTube 總共直播了");
     expect(text(wrapper.find(".counter"))).toBe("42 時 13 分 05 秒");
+    expect(wrapper.findAll(".counter__group").map(text)).toEqual(["42 時", "13 分 05 秒"]);
     expect(wrapper.find('[role="timer"]').exists()).toBe(false);
     expect(text(wrapper)).toContain("共 12 場");
     expect(text(wrapper)).toContain("最長一場 5 時 2 分 11 秒");

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { durationParts, elapsedParts, idleParts } from "../../src/client/counter";
+import { counterGroups, durationParts, elapsedParts, idleParts } from "../../src/client/counter";
+import type { CounterPart } from "../../src/client/types";
 
 describe("counter parts", () => {
   it("splits elapsed time into captioned parts", () => {
@@ -17,6 +18,17 @@ describe("counter parts", () => {
       "13分MIN",
       "05秒SEC",
     ]);
+  });
+
+  it("keeps the minutes and seconds together, apart from the rest", () => {
+    const units = (groups: CounterPart[][]) => groups.map((group) => group.map((part) => part.unit).join(""));
+    expect(units(counterGroups(elapsedParts({ days: 3, hours: 4, minutes: 12, seconds: 9 })))).toEqual(["天時", "分秒"]);
+    expect(units(counterGroups(durationParts(42 * 3600)))).toEqual(["時", "分秒"]);
+  });
+
+  it("makes one group when nothing comes before the minutes and seconds", () => {
+    const parts = durationParts(0).slice(1);
+    expect(counterGroups(parts)).toEqual([parts]);
   });
 
   it("shows -- in every tile while idle", () => {

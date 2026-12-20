@@ -539,6 +539,12 @@ h1 {
   }
 }
 
+/* The two groups of tiles are there only so that the classic theme can break the line between
+   them. On Air lays the tiles out as if the groups did not exist. */
+.counter__group {
+  display: contents;
+}
+
 /* Each tile is a container, so its digits can be sized to fit it: 100cqi is the width inside it. */
 .tile {
   display: flex;

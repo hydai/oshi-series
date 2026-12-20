@@ -22,6 +22,15 @@ export function durationParts(totalSeconds: number): CounterPart[] {
   ];
 }
 
+/**
+ * The tiles in two groups: the last two (minutes and seconds) together, and the ones before them
+ * (days and hours, or just the hours) in the other. A counter with nothing before them has only the
+ * one group.
+ */
+export function counterGroups(parts: CounterPart[]): CounterPart[][] {
+  return [parts.slice(0, -2), parts.slice(-2)].filter((group) => group.length > 0);
+}
+
 /** The tiles of a mode's counter with nothing in them yet: four for "last", three for "recent". */
 export function idleParts(mode: Mode): CounterPart[] {
   const parts = mode === "last" ? elapsedParts({ days: 0, hours: 0, minutes: 0, seconds: 0 }) : durationParts(0);
