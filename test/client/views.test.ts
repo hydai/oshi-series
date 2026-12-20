@@ -1,11 +1,8 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LastLive, RecentLive } from "../../src/shared/api";
-import { type FakeApi, jsonResponse, renderAt } from "./render";
-
-const NASA = { name: "NASA", url: "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ" };
-const twitchOff: FakeApi = { "/api/config": { status: 200, body: { twitch: false } } };
-const twitchOn: FakeApi = { "/api/config": { status: 200, body: { twitch: true } } };
+import { ended, live, NASA, recent, twitchOff, twitchOn } from "./fixtures";
+import { jsonResponse, renderAt } from "./render";
 
 const text = (wrapper: { text(): string }) => wrapper.text().replace(/\s+/g, " ");
 
@@ -70,14 +67,6 @@ describe("home", () => {
 });
 
 describe("/last/:account", () => {
-  const ended: LastLive = {
-    status: "ended",
-    platform: "youtube",
-    channel: NASA,
-    stream: { id: "abc123", url: "https://www.youtube.com/watch?v=abc123", endedAt: "2026-11-18T19:47:51Z" },
-    donations: [{ provider: "ecpay", url: "https://p.ecpay.com.tw/A1B2C3D" }],
-  };
-
   it("counts up from the end of the last stream", async () => {
     vi.useFakeTimers({ now: Date.parse("2026-11-22T00:00:00Z"), toFake: ["Date", "setInterval", "clearInterval"] });
     const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: ended } });
@@ -114,19 +103,6 @@ describe("/last/:account", () => {
   });
 
   it("shows a live stream with its viewers", async () => {
-    const live: LastLive = {
-      status: "live",
-      platform: "youtube",
-      channel: NASA,
-      stream: {
-        id: "now1",
-        url: "https://www.youtube.com/watch?v=now1",
-        startedAt: "2026-11-21T22:00:00Z",
-        viewers: 1234,
-        thumbnail: "https://i.ytimg.com/vi/now1/hqdefault_live.jpg",
-      },
-      donations: [],
-    };
     const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: live } });
 
     expect(text(wrapper)).toContain("NASA 正在 YouTube 直播中");
@@ -214,16 +190,6 @@ describe("/last/:account", () => {
 });
 
 describe("/recent/:account", () => {
-  const recent: RecentLive = {
-    platform: "youtube",
-    channel: NASA,
-    days: 30,
-    totalSeconds: 42 * 3600 + 13 * 60 + 5,
-    count: 12,
-    longest: { id: "long1", url: "https://www.youtube.com/watch?v=long1", seconds: 5 * 3600 + 2 * 60 + 11 },
-    donations: [],
-  };
-
   it("shows the 30-day total, the number of streams and the longest one", async () => {
     const { wrapper } = await renderAt("/recent/@NASA", { "/api/recent/@NASA": { status: 200, body: recent } });
 
