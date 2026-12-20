@@ -8,8 +8,10 @@ export interface LinkItem {
   to?: string;
 }
 
-/** A number and its unit in the big counter, e.g. "04" "時". */
+/** One tile of the big counter, e.g. "04" "時" "HRS". */
 export interface CounterPart {
   value: string;
   unit: string;
+  /** The English label under the unit. CSS draws it; it is not part of the page text. */
+  caption: string;
 }

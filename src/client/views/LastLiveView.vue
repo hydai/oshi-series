@@ -7,13 +7,15 @@ import { type FailedLookup, fetchLastLive } from "../api";
 import CounterDisplay from "../components/CounterDisplay.vue";
 import FailureNotice from "../components/FailureNotice.vue";
 import LinkList from "../components/LinkList.vue";
-import { elapsedSince, pad2, shortUrl } from "../format";
+import SecondsRuler from "../components/SecondsRuler.vue";
+import { elapsedParts } from "../counter";
+import { elapsedSince, shortUrl } from "../format";
 import { donationLinks, followLink, siteLink } from "../links";
 import { staleNote } from "../messages";
 import { MODES } from "../modes";
 import { showOnPage } from "../page-state";
 import { PLATFORMS } from "../platforms";
-import type { CounterPart, LinkItem } from "../types";
+import type { LinkItem } from "../types";
 
 const props = defineProps<{ account: string }>();
 
@@ -59,20 +61,10 @@ const platformLabel = computed(() => (result.value ? PLATFORMS[result.value.plat
 // Set when this is the last answer from before a YouTube cool-down.
 const stale = computed(() => result.value?.coolingDownUntil ?? null);
 
-const counter = computed<CounterPart[][]>(() => {
-  if (result.value?.status !== "ended") return [];
-  const { days, hours, minutes, seconds } = elapsedSince(result.value.stream.endedAt, now.value);
-  return [
-    [
-      { value: String(days), unit: "天" },
-      { value: pad2(hours), unit: "時" },
-    ],
-    [
-      { value: pad2(minutes), unit: "分" },
-      { value: pad2(seconds), unit: "秒" },
-    ],
-  ];
-});
+// Time since the last stream ended; null unless the answer is an ended stream.
+const elapsed = computed(() =>
+  result.value?.status === "ended" ? elapsedSince(result.value.stream.endedAt, now.value) : null,
+);
 
 const links = computed<LinkItem[]>(() => {
   const r = result.value;
@@ -106,15 +98,16 @@ const shortcuts = computed(() =>
       class="status"
     >查詢中…</p>
 
-    <template v-else-if="result.status === 'ended'">
+    <template v-else-if="result.status === 'ended' && elapsed">
       <h1 class="lead">距離 <strong>{{ result.channel.name }}</strong> 上次在 {{ platformLabel }} 開台已經過了<span
         v-if="stale"
         class="stale-mark"
       >*</span></h1>
       <CounterDisplay
-        :groups="counter"
+        :parts="elapsedParts(elapsed)"
         ticking
       />
+      <SecondsRuler :second="elapsed.seconds" />
     </template>
 
     <template v-else-if="result.status === 'live'">

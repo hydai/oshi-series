@@ -7,13 +7,14 @@ import { type FailedLookup, fetchRecentLive } from "../api";
 import CounterDisplay from "../components/CounterDisplay.vue";
 import FailureNotice from "../components/FailureNotice.vue";
 import LinkList from "../components/LinkList.vue";
-import { formatDuration, pad2, shortUrl, splitDuration } from "../format";
+import { durationParts } from "../counter";
+import { formatDuration, shortUrl } from "../format";
 import { donationLinks, followLink, siteLink } from "../links";
 import { staleNote } from "../messages";
 import { MODES } from "../modes";
 import { showOnPage } from "../page-state";
 import { PLATFORMS } from "../platforms";
-import type { CounterPart, LinkItem } from "../types";
+import type { LinkItem } from "../types";
 
 const props = defineProps<{ account: string }>();
 
@@ -51,18 +52,6 @@ const platformLabel = computed(() => (result.value ? PLATFORMS[result.value.plat
 // Set when this is the last answer from before a YouTube cool-down.
 const stale = computed(() => result.value?.coolingDownUntil ?? null);
 
-const counter = computed<CounterPart[][]>(() => {
-  if (!result.value) return [];
-  const { hours, minutes, seconds } = splitDuration(result.value.totalSeconds);
-  return [
-    [{ value: String(hours), unit: "時" }],
-    [
-      { value: pad2(minutes), unit: "分" },
-      { value: pad2(seconds), unit: "秒" },
-    ],
-  ];
-});
-
 const links = computed<LinkItem[]>(() => {
   const r = result.value;
   if (!r) return [];
@@ -95,7 +84,7 @@ const shortcuts = computed(() =>
         v-if="stale"
         class="stale-mark"
       >*</span></h1>
-      <CounterDisplay :groups="counter" />
+      <CounterDisplay :parts="durationParts(result.totalSeconds)" />
       <p class="note">共 {{ result.count }} 場</p>
     </template>
 

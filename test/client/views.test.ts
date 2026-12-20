@@ -80,6 +80,26 @@ describe("/last/:account", () => {
     expect(text(wrapper.find('[role="timer"]'))).toBe("3 天 04 時 12 分 10 秒");
   });
 
+  it("sizes every tile for a four-digit day count", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-11-22T00:00:00Z"), toFake: ["Date", "setInterval", "clearInterval"] });
+    const old: LastLive = { ...ended, stream: { ...ended.stream, endedAt: "2022-11-22T00:00:00Z" } };
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: old } });
+
+    expect(text(wrapper.find('[role="timer"]'))).toBe("1461 天 00 時 00 分 00 秒");
+    expect(wrapper.find(".counter").attributes("style")).toContain("--digits: 4");
+  });
+
+  it("lights the seconds ruler up to the current second", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-11-22T00:00:00Z"), toFake: ["Date", "setInterval", "clearInterval"] });
+    const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: ended } });
+
+    expect(wrapper.findAll('.ruler__tick[data-on="true"]')).toHaveLength(10);
+    expect(wrapper.findAll('.ruler__tick[data-major="true"]')).toHaveLength(12);
+    vi.advanceTimersByTime(1000);
+    await flushPromises();
+    expect(wrapper.findAll('.ruler__tick[data-on="true"]')).toHaveLength(11);
+  });
+
   it("marks the last answer with a * while the site cools down", async () => {
     const stale: LastLive = { ...ended, coolingDownUntil: "2026-11-22T08:00:00.000Z" };
     const { wrapper } = await renderAt("/last/@NASA", { "/api/last/@NASA": { status: 200, body: stale } });
