@@ -126,6 +126,18 @@ it("paints the classic look with its own palette only", () => {
   expect(used.filter((name) => name !== "--font-text" && !own.has(name ?? ""))).toEqual([]);
 });
 
+it("draws a bottom border only under the input and the example", () => {
+  // A link or a button 44px tall has its line drawn under its words, with text-decoration: a bottom
+  // border would lie at the foot of the box, away from them. The input's line is a border, and so is
+  // the dashed one of the example in the hint, which is exempt from the 44px minimum.
+  const bordered = rules(classicCss).filter((rule) =>
+    rule.declarations.some(([property, value]) => /^border-(bottom|block-end)/.test(property) && !/^(0|none)\b/.test(value)),
+  );
+  expect(bordered.length).toBeGreaterThan(0);
+  const allowed = /^:root\[data-theme="classic"\] (\.lookup input|\.example)\b/;
+  expect(bordered.flatMap((rule) => rule.selectors).filter((selector) => !allowed.test(selector))).toEqual([]);
+});
+
 it.each([
   ["style.css", styleCss],
   ["classic.css", classicCss],
