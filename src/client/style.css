@@ -238,9 +238,11 @@ a:focus-visible {
   border-color: var(--text);
 }
 
-/* A button is painted over the one before it, which would hide the right side of that one's focus
-   ring. The button with the focus rises above its neighbours. */
-.theme-picker button:focus-visible {
+/* Here and among the platform keys of the home page, a button is painted over the one before it, which
+   would hide the right side of that one's focus ring. The button with the focus rises above its
+   neighbours. */
+.theme-picker button:focus-visible,
+.platforms button:focus-visible {
   z-index: 1;
 }
 
