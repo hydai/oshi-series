@@ -256,10 +256,12 @@ a:focus-visible {
   }
 }
 
-/* The pressed button differs from the others by its colour, its background and its border, and forced
-   colours replace all three. A line under the word keeps it apart. */
+/* The pressed button, here and among the platform keys, differs from the others by its colour, its
+   background and its border, and forced colours replace all three. A line under the word keeps it
+   apart. */
 @media (forced-colors: active) {
-  .theme-picker button[aria-pressed="true"] {
+  .theme-picker button[aria-pressed="true"],
+  .platforms button[aria-pressed="true"] {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
