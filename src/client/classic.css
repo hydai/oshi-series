@@ -331,7 +331,6 @@
   font-size: 1.25rem;
   font-weight: 400;
   line-height: 1.7;
-  color: var(--muted);
 }
 
 :root[data-theme="classic"] .lead strong {
@@ -361,7 +360,6 @@
 }
 
 :root[data-theme="classic"] .stale-mark {
-  margin-left: 0.1em;
   color: var(--classic-soft);
 }
 
@@ -501,7 +499,6 @@
 
 :root[data-theme="classic"] .keys li {
   display: block;
-  margin: 0;
   background: none;
 }
 
@@ -591,8 +588,6 @@
 }
 
 :root[data-theme="classic"] .monitor img {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
   border-radius: 0;
 }
 
