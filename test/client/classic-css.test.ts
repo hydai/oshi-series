@@ -109,6 +109,23 @@ it("keeps the web fonts out of the classic theme", () => {
   expect(families.filter((family) => !/^var\(--font-(text|mono|digits)\)$/.test(family))).toEqual([]);
 });
 
+it("paints the classic look with its own palette only", () => {
+  // The colours of the design doc. A colour of the classic look is one of these, or one of the
+  // variables the theme sets to them: On Air's red and tiles keep their own values in classic.
+  const palette = ["#fff", "#333", "#555", "#000", "#6b6b6b", "#767676", "#ddd", "#b5413b"];
+  const all = rules(classicCss);
+  const theme = all.find((rule) => rule.selectors.length === 1 && rule.selectors[0] === PREFIX);
+  const own = new Set(theme?.declarations.map(([property]) => property).filter((property) => property.startsWith("--")));
+  expect(own.size).toBeGreaterThan(0);
+
+  const values = all.flatMap((rule) => rule.declarations.map(([, value]) => value));
+  const hexes = values.flatMap((value) => value.match(/#[\da-f]+\b/gi) ?? []);
+  expect(hexes.filter((hex) => !palette.includes(hex.toLowerCase()))).toEqual([]);
+  expect(values.filter((value) => /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/i.test(value))).toEqual([]);
+  const used = values.flatMap((value) => [...value.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]));
+  expect(used.filter((name) => name !== "--font-text" && !own.has(name ?? ""))).toEqual([]);
+});
+
 it.each([
   ["style.css", styleCss],
   ["classic.css", classicCss],
