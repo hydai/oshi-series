@@ -22,24 +22,77 @@ function splitList(prelude: string): string[] {
   return parts.map((part) => part.trim());
 }
 
-/** The selectors of every style rule; the preludes of at-rules such as @media are skipped. */
-function selectors(css: string): string[] {
-  const found: string[] = [];
+interface Rule {
+  /** The preludes of the at-rules around the rule, the outermost first. */
+  atRules: string[];
+  selectors: string[];
+  declarations: [property: string, value: string][];
+}
+
+/** Every style rule of a stylesheet, the frames of a @keyframes included. Comments are left out. */
+function rules(css: string): Rule[] {
+  const found: Rule[] = [];
   const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  // The prelude of a "{" is the text since the last "{", "}" or ";".
+  // An at-rule's prelude, or the rule whose declarations are being read.
+  const open: (string | Rule)[] = [];
+  // A prelude or a declaration is the text since the last "{", "}" or ";".
   let start = 0;
   for (let i = 0; i < source.length; i++) {
     const char = source[i];
-    if (char === "{") {
+    if (char === '"' || char === "'") {
+      const end = source.indexOf(char, i + 1);
+      if (end === -1) break;
+      i = end;
+    } else if (char === "{") {
       const prelude = source.slice(start, i).trim();
-      if (!prelude.startsWith("@")) found.push(...splitList(prelude));
+      if (prelude.startsWith("@")) open.push(prelude);
+      else {
+        const atRules = open.filter((block): block is string => typeof block === "string");
+        const rule: Rule = { atRules, selectors: splitList(prelude), declarations: [] };
+        found.push(rule);
+        open.push(rule);
+      }
       start = i + 1;
-    } else if (char === "}" || char === ";") {
+    } else if (char === ";" || char === "}") {
+      const block = open.at(-1);
+      const declaration = source.slice(start, i).trim();
+      if (typeof block === "object" && declaration) {
+        const colon = declaration.indexOf(":");
+        block.declarations.push([declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim()]);
+      }
+      if (char === "}") open.pop();
       start = i + 1;
     }
   }
   return found;
 }
+
+const selectors = (css: string) => rules(css).flatMap((rule) => rule.selectors);
+
+it("reads the rules of a stylesheet with the at-rules around them", () => {
+  const css = `
+    /* .gone { color: red } */
+    :root[data-theme="x"] .a, .b:is(.c, .d) > [title="e,f"] { color: var(--text); content: "; }" }
+    @media (min-width: 1px) {
+      .g { transition: color 1s; }
+      @keyframes h { to { opacity: 0 } }
+    }
+    .i { }
+  `;
+  expect(rules(css)).toEqual([
+    {
+      atRules: [],
+      selectors: [':root[data-theme="x"] .a', '.b:is(.c, .d) > [title="e,f"]'],
+      declarations: [
+        ["color", "var(--text)"],
+        ["content", '"; }"'],
+      ],
+    },
+    { atRules: ["@media (min-width: 1px)"], selectors: [".g"], declarations: [["transition", "color 1s"]] },
+    { atRules: ["@media (min-width: 1px)", "@keyframes h"], selectors: ["to"], declarations: [["opacity", "0"]] },
+    { atRules: [], selectors: [".i"], declarations: [] },
+  ]);
+});
 
 it("scopes every classic rule to the classic theme", () => {
   const all = selectors(classicCss);
