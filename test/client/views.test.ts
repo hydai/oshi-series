@@ -92,6 +92,7 @@ describe("/last/:account", () => {
 
     expect(text(wrapper.find("h1"))).toBe("距離 NASA 上次在 YouTube 開台已經過了");
     expect(text(wrapper.find('[role="timer"]'))).toBe("3 天 04 時 12 分 09 秒");
+    expect(wrapper.findAll(".counter__group").map(text)).toEqual(["3 天 04 時", "12 分 09 秒"]);
     expect(document.title).toBe("NASA｜你推多久沒開台了？");
 
     vi.advanceTimersByTime(1000);
