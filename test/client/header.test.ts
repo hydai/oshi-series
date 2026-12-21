@@ -5,10 +5,11 @@ import type { LastLive, RecentLive } from "../../src/shared/api";
 import { ended, live, NASA, recent, twitchOff } from "./fixtures";
 import { renderAt } from "./render";
 
-const tabs = (wrapper: Awaited<ReturnType<typeof renderAt>>["wrapper"]) =>
+type Wrapper = Awaited<ReturnType<typeof renderAt>>["wrapper"];
+
+const tabs = (wrapper: Wrapper) =>
   wrapper.findAll(".tabs a").map((a) => [a.text(), a.attributes("href"), a.attributes("aria-current") ?? null]);
 
-type Wrapper = Awaited<ReturnType<typeof renderAt>>["wrapper"];
 const themeButtons = (wrapper: Wrapper) => wrapper.findAll('[role="group"][aria-label="主題"] button');
 const pressed = (wrapper: Wrapper) => themeButtons(wrapper).map((b) => [b.text(), b.attributes("aria-pressed")]);
 
