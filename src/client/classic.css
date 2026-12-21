@@ -41,6 +41,23 @@
   border-color: var(--classic-strong);
 }
 
+/* The line under a link or a button that is 44px tall, and under the label of a key: 1px, 3px below
+   the words and not broken by them. It is drawn with the text, because a bottom border would lie at
+   the foot of the box, away from the words. The colour of each line is set further down. */
+:root[data-theme="classic"] .tabs a[aria-current="page"],
+:root[data-theme="classic"] .theme-picker button[aria-pressed="true"],
+:root[data-theme="classic"] .platforms button[aria-pressed="true"],
+:root[data-theme="classic"] .submit,
+:root[data-theme="classic"] .site-footer__links a,
+:root[data-theme="classic"] a.readout,
+:root[data-theme="classic"] .keys__label,
+:root[data-theme="classic"] a.back-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
 /* Classic has no icons, and AppIcon draws every svg on the page. */
 :root[data-theme="classic"] svg {
   display: none;
@@ -76,8 +93,7 @@
 }
 
 /* The tabs, the theme buttons and the platform keys of the home page are plain words: grey, darker on
-   hover, and a line under the one that is on. All of them are 44px tall, so the line is drawn under
-   the text and not as a border at the bottom of the box. */
+   hover, and a line under the one that is on. */
 :root[data-theme="classic"] .tabs a,
 :root[data-theme="classic"] .theme-picker button,
 :root[data-theme="classic"] .platforms button {
@@ -98,11 +114,7 @@
 :root[data-theme="classic"] .theme-picker button[aria-pressed="true"],
 :root[data-theme="classic"] .platforms button[aria-pressed="true"] {
   color: var(--text);
-  text-decoration-line: underline;
   text-decoration-color: var(--text);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
 }
 
 :root[data-theme="classic"] .tabs a,
@@ -203,11 +215,7 @@
   color: var(--muted);
   background: none;
   border-radius: 0;
-  text-decoration-line: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
 }
 
 :root[data-theme="classic"] .submit:hover,
@@ -274,10 +282,7 @@
    Air's line. Space tells the three apart, not the dots of the old footer: a dot drawn by CSS would
    be part of a link, or be left at the end of a line when the links wrap. */
 :root[data-theme="classic"] .site-footer__links a {
-  text-decoration-line: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
 }
 
 /* ---- Results ---- */
@@ -479,11 +484,7 @@
   min-width: 44px;
   line-height: 44px;
   color: var(--muted);
-  text-decoration-line: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
 }
 
 /* ---- Keys and the way back ---- */
@@ -529,11 +530,7 @@
 
 /* The line is under the label alone: not under the note, which follows it on the same line. */
 :root[data-theme="classic"] .keys__label {
-  text-decoration-line: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
 }
 
 /* On a hover the line fades with the words, as the line of a link does. The label is a span, so it has
@@ -566,11 +563,7 @@
   background: none;
   border: 0;
   border-radius: 0;
-  text-decoration-line: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
 }
 
 /* ---- A live stream ---- */
