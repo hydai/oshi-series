@@ -108,3 +108,15 @@ it("keeps the web fonts out of the classic theme", () => {
   );
   expect(families.filter((family) => !/^var\(--font-(text|mono|digits)\)$/.test(family))).toEqual([]);
 });
+
+it.each([
+  ["style.css", styleCss],
+  ["classic.css", classicCss],
+])("moves nothing in %s for a visitor who asks for reduced motion", (_, css) => {
+  const moving = rules(css).filter((rule) => rule.declarations.some(([property]) => /^(animation|transition)\b/.test(property)));
+  expect(moving.length).toBeGreaterThan(0);
+  const ungated = moving.filter(
+    (rule) => !rule.atRules.some((atRule) => /^@media \(prefers-reduced-motion: no-preference\)$/.test(atRule)),
+  );
+  expect(ungated.flatMap((rule) => rule.selectors)).toEqual([]);
+});
